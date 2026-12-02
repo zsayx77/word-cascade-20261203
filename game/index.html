@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Cascade — Catch the Falling Letters</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <div>
+        <h1>WORD CASCADE</h1>
+        <p class="tagline">Letters rain. Words pay. Don't let the board flood.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="best" id="bestScore">Best: 0</span>
+      <button id="muteBtn" class="btn small" type="button" aria-pressed="false">Sound: on</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ MENU / HOW TO PLAY ============ -->
+    <section id="screen-menu" class="screen">
+      <div class="hero">
+        <h2>Catch falling letters.<br>Build brilliant words.</h2>
+        <p class="lede">A 2-minute word blitz on a board that never sits still. Click letters
+        (or type them) to spell words — every word you spell pops its tiles, drops
+        the letters above, and rains fresh ones in.</p>
+        <button id="startBtn" class="btn big" type="button">Start playing — 2 minutes</button>
+        <p class="fine">No install. No account. No network. Just you and the rain.</p>
+      </div>
+
+      <div class="howto">
+        <h3>How to play</h3>
+        <ol class="rules">
+          <li><strong>Spell words</strong> of 3 letters or more from the tiles on the board.
+          Click tiles in order, or just type the letters on your keyboard.</li>
+          <li><strong>Press Enter</strong> (or Spell it!) to bank the word. Longer words and
+          rare letters score more; golden <span class="gold-inline">★</span> tiles are worth triple.</li>
+          <li><strong>Chain words fast</strong> — a word within 8 seconds of the last one
+          raises your combo to ×2, ×3, ×4.</li>
+          <li><strong>Reach the ranks:</strong> 300 Lexicon Ranger · 600 Cascade Climber ·
+          1000 Cascade Master · 1500 Word Wizard.</li>
+        </ol>
+        <div class="twist">
+          <h4>The twist: the Cascade</h4>
+          <p>Every 10 seconds a fresh row of letters rains in from the top and sweeps
+          the bottom row off the board. Good letters vanish if you dawdle — spot the
+          word, spell it fast, and the cascade feeds you new letters instead of
+          stealing them.</p>
+        </div>
+        <div class="howto-cols">
+          <div>
+            <h4>Controls</h4>
+            <ul>
+              <li>Click a tile, or type its letter</li>
+              <li><kbd>Enter</kbd> spell the word</li>
+              <li><kbd>Backspace</kbd> remove the last letter</li>
+              <li><kbd>Esc</kbd> clear the word</li>
+              <li>Shuffle button — 3 per game</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Scoring</h4>
+            <ul>
+              <li>Common letters 1 pt, rare letters up to 10</li>
+              <li>Words of 4+ letters earn a length bonus</li>
+              <li>Golden ★ tiles count triple</li>
+              <li>Combo ×2 / ×3 / ×4 for quick chains</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PLAY ============ -->
+    <section id="screen-play" class="screen" hidden>
+      <div class="hud">
+        <div class="hud-box"><span class="hud-label">Score</span><span class="hud-value" id="hudScore">0</span></div>
+        <div class="hud-box"><span class="hud-label">Time left</span><span class="hud-value" id="hudTimer">2:00</span></div>
+        <div class="hud-box combo-box"><span class="hud-label">Combo</span><span class="hud-value combo" id="hudCombo"></span><span class="meter"><span class="meter-fill" id="comboBar"></span></span></div>
+        <div class="hud-box"><span class="hud-label">Next rank</span><span class="hud-value small" id="hudNextRank">Lexicon Ranger at 300</span></div>
+      </div>
+      <div class="cascade-row">
+        <span class="cascade-label">Next cascade in…</span>
+        <span class="meter cascade-meter"><span class="meter-fill cascade-fill" id="cascadeBar"></span></span>
+        <span class="cascade-note">a new row rains in and sweeps the bottom row away</span>
+      </div>
+
+      <div class="play-area">
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Letter board"></div>
+          <div class="tray-row">
+            <div class="tray" id="tray" aria-live="polite"></div>
+          </div>
+          <div class="actions">
+            <button id="spellBtn" class="btn primary" type="button">Spell it! (Enter)</button>
+            <button id="clearBtn" class="btn" type="button">Clear (Esc)</button>
+            <button id="shuffleBtn" class="btn" type="button">Shuffle ×3</button>
+          </div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </div>
+        <aside class="side">
+          <h3>Words found</h3>
+          <ul class="word-log" id="wordLog"></ul>
+          <p class="side-note">Golden ★ tiles are worth triple points. Chain words within
+          8 seconds to raise the combo.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ GAME OVER ============ -->
+    <section id="screen-over" class="screen" hidden>
+      <div class="over-card">
+        <h2>Time's up!</h2>
+        <p class="final-label">Final score</p>
+        <p class="final-score" id="finalScore">0</p>
+        <p class="final-rank" id="finalRank">Word Rookie</p>
+        <div class="stats">
+          <div class="stat"><span class="stat-value" id="statWords">0</span><span class="stat-label">words found</span></div>
+          <div class="stat"><span class="stat-value" id="statLongest">—</span><span class="stat-label">longest word</span></div>
+          <div class="stat"><span class="stat-value" id="statBest">—</span><span class="stat-label">best word</span></div>
+          <div class="stat"><span class="stat-value" id="statCombo">×1</span><span class="stat-label">best combo</span></div>
+        </div>
+        <h3>Your best words</h3>
+        <ol class="top-words" id="topWords"></ol>
+        <p class="best-line" id="overBest">Best score: 0</p>
+        <button id="againBtn" class="btn big" type="button">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Word Cascade — an original word game. Built for the make.fun bounty
+  “Build a Word Game People Want to Play”. No network, no account, no tracking.</footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
